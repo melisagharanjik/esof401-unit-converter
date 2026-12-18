@@ -1,8 +1,9 @@
+import { metrics } from "../../../lib/metrics";
 import { NextResponse } from "next/server";
 import { logger } from "../../../lib/logger";
 import { convertUnit } from "../../../lib/converter";
 
-export async function POST(request: Request) {
+async function handleConversion(request: Request) {
   try {
     const {
       value,
@@ -95,4 +96,11 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   }
+}
+
+export async function POST(request: Request) {
+  const endTimer = metrics.conversionDuration.startTimer();
+  const response = await handleConversion(request);
+  endTimer({ status_code: String(response.status) });
+  return response;
 }
