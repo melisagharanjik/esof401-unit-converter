@@ -10,7 +10,7 @@ Unit Converter is a web application developed for the ESOF401 Software Deploymen
 
 The application provides a simple interface and a REST API for converting measurement units.
 
-The project will also demonstrate software packaging, CI/CD automation, and application monitoring using industry-standard DevOps tools.
+The project demonstrates container packaging with Docker, automated builds and tests with GitHub Actions, and application monitoring with Prometheus and Grafana.
 
 ## 2. Features
 
@@ -181,14 +181,32 @@ npm run start
 
 ## 10. Deployment and Monitoring
 
-The following components are planned for the next development stages:
+The project uses Docker Compose to run the Unit Converter, Prometheus, and Grafana together. With Docker running, execute these commands from the repository root:
 
-- Docker and Docker Compose
-- GitHub Actions CI/CD pipeline
-- Prometheus metrics collection
-- Grafana monitoring dashboard
+```bash
+docker compose up -d --build
+docker compose ps
+```
 
-Configuration files and detailed instructions will be added as these components are implemented.
+| Service | Local address |
+| --- | --- |
+| Unit Converter | http://127.0.0.1:3001/ |
+| Health check | http://127.0.0.1:3001/health |
+| Application metrics | http://127.0.0.1:3001/metrics |
+| Prometheus targets | http://127.0.0.1:9090/targets |
+| Grafana | http://127.0.0.1:3000/ |
+
+Open the Unit Converter and convert 250 cm to metres. The expected result is 2.5 m. The health endpoint should return HTTP 200.
+
+Prometheus scrapes `http://app:3000/metrics` within the Compose network. Its Targets page should show the `unit-converter` job as `UP`. Open the provisioned Unit Converter dashboard in Grafana after sending conversion requests. The dashboard shows the request count and average response time by HTTP status.
+
+The [GitHub Actions workflow](.github/workflows/ci.yml) runs Build, Test, and Package in order. The Package job builds the Docker image. [View the successful run on main](https://github.com/melisagharanjik/esof401-unit-converter/actions/runs/50768265291).
+
+To stop the services and remove the Compose containers and network, run:
+
+```bash
+docker compose down
+```
 
 ## 11. Academic Information
 
